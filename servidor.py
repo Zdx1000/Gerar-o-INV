@@ -34,7 +34,7 @@ def chamar_funcao():
                                                         Pular_linha=0,
                                                         Mult_xlsx=False)
 
-    for x in [restante_de_contagem, fila_contagens, 
+    for x in [restante_de_contagem, fila_contagens, inventario, 
               config, enderecos_separacao]:
         print(f"\n\n {x.__class__}",x.head(n=2), "\n\n")
 
