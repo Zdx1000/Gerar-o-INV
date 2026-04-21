@@ -1,5 +1,7 @@
 from time import time
 
+'''TimerFuncions'''
+
 def TimerExecution(timer):
     '''Função para calcular tempo de operação de funções'''
     def funcao_executador():
@@ -7,5 +9,5 @@ def TimerExecution(timer):
         incial_min = time() # Horario de incio
         timer()
         final_min = time() # Horario de fim
-        print(f"Duração - {incial_min - final_min} Segundos!")
+        print(f"Duração - {final_min - incial_min:.02f} Segundos!") # Deixar em casa Decimal
     return funcao_executador
