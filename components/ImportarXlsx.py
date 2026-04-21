@@ -4,10 +4,11 @@ import os
 
 class ImportarXlsx():
     def __init__(self, Diretorios: str = None) -> None:
+        '''Importação de arquivos xlsx'''
         self.Diretorios = Diretorios
 
 
-    def importar_Excel(self, Inicial_name: str, Colunas: list = None,
+    def importar_excel(self, Inicial_name: str, Colunas: list = None,
                     Pular_linha: int = 0, Mult_xlsx: bool = False) -> pd.DataFrame | None:
         '''Função para importar todos xlsx Descrição_Restante_de_Contagem_por_Item.xlsx'''
         list_Restante_de_Contagem = []
@@ -26,4 +27,20 @@ class ImportarXlsx():
         return dataFrame
     
     
+class ExportarXlsx():
+    def __init__(self, Export: str = None) -> None:
+        '''Exportação de arquivos xlsx com openpyxl'''
+        self.Export = Export
 
+    def exportar_arquivo(self, dataFrames: dict) -> None:
+        '''Exportar no modulo Dict com openpy'''
+        from datetime import datetime
+        data_hoje = datetime.now()
+
+        with pd.ExcelWriter(rf'{self.Export}\Modulos {data_hoje.date()}.xlsx',
+                            engine="openpyxl") as writer:
+            for nome_planilha, df in dataFrames.items():
+                df.to_excel(writer, sheet_name=nome_planilha, index=False)
+
+
+# ExportarXlsx(Export="Sincronismo").exportar_arquivo(config={"":""})
