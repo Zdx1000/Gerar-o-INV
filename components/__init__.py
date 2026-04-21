@@ -1,1 +1,0 @@
-'''Configurações init'''
