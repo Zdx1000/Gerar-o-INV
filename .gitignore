@@ -4,6 +4,5 @@
 .pylintrc
 
 venv
-Dados
+**.xlsx
 Sincronismo antigo.py
-config.py
