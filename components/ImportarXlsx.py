@@ -1,6 +1,38 @@
 import pandas as pd
 import os
 
+def formatar_planilha(worksheet, tab_color: str = "d3d3d3"):
+    '''Formatação dos sheets do projeto export excel'''
+    from openpyxl.styles import PatternFill, Border, Side, Alignment, Font
+    from openpyxl.utils import get_column_letter
+
+    header_fill = PatternFill(start_color="D3D3D3", end_color="D3D3D3", fill_type="solid")
+    for row in worksheet.iter_rows():
+        for cell in row:
+            cell.alignment = Alignment(horizontal='center', vertical='center')  # Centralizando
+            cell.border = Border(
+                left=Side(style='thin'),
+                right=Side(style='thin'),
+                top=Side(style='thin'),
+                bottom=Side(style='thin')
+            )
+            if cell.row == 1:
+                cell.fill = header_fill
+                cell.font = Font(bold=True)
+
+    for column in worksheet.columns:
+        max_length = 0
+        column_letter = get_column_letter(column[0].column)
+        for cell in column:
+            try:
+                if len(str(cell.value)) > max_length:
+                    max_length = len(cell.value)
+            except:
+                pass
+        adjusted_width = (max_length + 2)
+        worksheet.column_dimensions[column_letter].width = adjusted_width
+
+    worksheet.sheet_properties.tabColor = tab_color
 
 class ImportarXlsx():
     def __init__(self, Diretorios: str = None) -> None:
@@ -42,5 +74,7 @@ class ExportarXlsx():
             for nome_planilha, df in dataFrames.items():
                 df.to_excel(writer, sheet_name=nome_planilha, index=False)
 
-
-# ExportarXlsx(Export="Sincronismo").exportar_arquivo(config={"":""})
+            workbook = writer.book
+            for sheet_name, _ in dataFrames.items():
+                worksheet = workbook[sheet_name]
+                formatar_planilha(worksheet)

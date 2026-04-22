@@ -1,4 +1,4 @@
-from components.ImportarXlsx import ImportarXlsx
+from components.ImportarXlsx import ImportarXlsx, ExportarXlsx
 from components.config import DIRETORIO, NOMES_PLANILHAS
 from components.verificadorTime import TimerExecution
 
@@ -34,7 +34,19 @@ def chamar_funcao():
                                                         Pular_linha=0,
                                                         Mult_xlsx=False)
 
-    for dic in NOMES_PLANILHAS:
-        print(dic)
+    plnailhas_test = {
+        NOMES_PLANILHAS[0]: restante_de_contagem,
+        NOMES_PLANILHAS[1]: restante_de_contagem,
+        NOMES_PLANILHAS[2]: restante_de_contagem,
+        NOMES_PLANILHAS[3]: restante_de_contagem,
+        NOMES_PLANILHAS[4]: restante_de_contagem,
+        NOMES_PLANILHAS[5]: restante_de_contagem,
+        NOMES_PLANILHAS[6]: restante_de_contagem,
+        NOMES_PLANILHAS[7]: restante_de_contagem,
+        NOMES_PLANILHAS[8]: restante_de_contagem,
+        NOMES_PLANILHAS[9]: restante_de_contagem
+    }
+
+    ExportarXlsx(Export="Sincronismo").exportar_arquivo(dataFrames=plnailhas_test)
 
 chamar_funcao()
