@@ -5,6 +5,19 @@ def remover_colunas_vazias(df):
     '''Remover valores fora dos filtrados'''
     return df.dropna(axis=1, how='all').loc[:, (df != '').any(axis=0)]
 
+def converter_valor_xlsx(coluna):
+    '''Converter valores de string para int ou float, tratando pontos e vírgulas'''
+    if isinstance(coluna, str):
+        coluna = coluna.replace(".", "").replace(",", ".")
+        try:
+            return int(coluna)
+        except ValueError:
+            try:
+                return float(coluna)
+            except ValueError:
+                return None
+    return coluna
+
 def formatar_planilha(worksheet, tab_color: str = "d3d3d3"):
     '''Formatação dos sheets do projeto export excel'''
     from openpyxl.styles import PatternFill, Border, Side, Alignment, Font
@@ -84,32 +97,36 @@ class ExportarXlsx():
                 formatar_planilha(worksheet)
 
 class ModificXlsx():
-    def __init__(self):
-        pass
+    def __init__(self, restante_de_contagem: pd.DataFrame, inventario: pd.DataFrame, fila_contagens: pd.DataFrame,
+                 enderecos_separacao: pd.DataFrame, config: pd.DataFrame) -> None:
+        self.restante_de_contagem = restante_de_contagem
+        self.inventario = inventario
+        self.fila_contagens = fila_contagens
+        self.enderecos_separacao = enderecos_separacao
+        self.config = config
 
     def modificar_arquivos(self) -> pd.DataFrame:
-        fila_prioridade["Item"] = fila_prioridade["Item"].astype(int)
-        d_restante["Código"] = d_restante["Código"].astype(int)
+        '''Modificação dos arquivos importados para o formato necessário para o projeto'''
+        self.restante_de_contagem.rename(columns={"Código": "Item"}, inplace=True)
+
+        self.restante_de_contagem["Item"] = self.restante_de_contagem["Item"].apply(converter_valor_xlsx)
+        self.fila_contagens["Item"] = self.fila_contagens["Item"].apply(converter_valor_xlsx)
+        self.inventario["Item"] = self.inventario["Item"].apply(converter_valor_xlsx)
+        self.enderecos_separacao["Item"] = self.enderecos_separacao["Item"].apply(converter_valor_xlsx)
 
 
-        primeira_parte = pd.merge(d_restante, fila_prioridade, left_on="Código", right_on="Item", how="left")
+        primeira_parte = pd.merge(self.restante_de_contagem, self.fila_contagens, left_on="Item", right_on="Item", how="left")
         primeira_parte = primeira_parte[primeira_parte["Prioridade"].isnull()]
 
-        inv_end["Item"] = inv_end["Item"].astype(str)
-        primeira_parte["Código"] = primeira_parte["Código"].astype(str)
 
-
-        segunda_parte = pd.merge(inv_end, primeira_parte, left_on="Item", right_on="Código", how="right")
+        segunda_parte = pd.merge(self.inventario, primeira_parte, left_on="Item", right_on="Item", how="right")
         segunda_parte["MODS"] = segunda_parte["Endereço"].str[0]
-        segunda_parte["Item"] = segunda_parte["Item_x"]
 
-        list_segunda = ["Item", "MODS", "Endereço", "Descrição", "Qtde"]
-        segunda_parte = segunda_parte[list_segunda]
+        segunda_parte = segunda_parte[["Item", "MODS", "Endereço", "Descrição", "Qtde"]]
         segunda_parte = segunda_parte[segunda_parte["MODS"] != "W"]
 
 
-        retirar = pd.DataFrame()
-        terceiro_parte = pd.merge(segunda_parte, retirar, left_on="Endereço", right_on="Endereço_retirar", how="left")
+        terceiro_parte = pd.merge(segunda_parte, self.config, left_on="Endereço", right_on="Endereço_retirar", how="left")
         terceiro_parte = terceiro_parte[terceiro_parte["Endereço_retirar"].isnull()]
 
 
@@ -117,6 +134,7 @@ class ModificXlsx():
                                                   aggfunc='count').reset_index()
 
         terceiro_parte = terceiro_parte.drop(columns=['Endereço_retirar'])
+
 
         quarta_parte['Total'] = quarta_parte.drop(columns=['Item']).sum(axis=1)
 
@@ -128,19 +146,12 @@ class ModificXlsx():
             lambda row: ''.join(filter(None, row)),
             axis=1
         )
-        
-        end_s = pd.read_excel(r"\\fs010J\grpctlest$\00° Indicadores setor Controle de Estoque 2023\16° INVENTÁRIO DO SICRONISMO\Alimentação\Endereços_de_Separação.xlsx")
-        end_s["Endereço"] = end_s["End."]
-        list_end_s = ["Item", "Endereço"]
-        end_s = end_s[list_end_s]
 
-        end_s["Item"] = end_s["Item"].astype(str)
-        quarta_parte["Item"] = quarta_parte["Item"].astype(str)
-        
-        terceiro_parte_first = end_s.drop_duplicates(subset=['Item'], keep='first')
+        self.enderecos_separacao.rename(columns={"End.": "Endereço"}, inplace=True)
 
-        quarta_parte = pd.merge(quarta_parte, terceiro_parte_first[['Item', 'Endereço']], on='Item', how='left')
+        terceiro_parte_first = self.enderecos_separacao.drop_duplicates(subset=['Item'], keep='first')
 
+        quarta_parte = pd.merge(quarta_parte, terceiro_parte_first[['Item', 'Endereço']], on='Item', how='left').sort_values(by="Endereço", ascending=True)
 
         di3_filter = quarta_parte[quarta_parte['Modulos'].str.fullmatch(r'[EIJLK]+', na=False)]
         SVF = quarta_parte[quarta_parte['Modulos'].str.fullmatch(r'[SVF]+', na=False)]

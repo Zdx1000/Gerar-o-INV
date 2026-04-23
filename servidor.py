@@ -1,4 +1,4 @@
-from components.ImportarXlsx import ImportarXlsx, ExportarXlsx
+from components.ImportarXlsx import ImportarXlsx, ExportarXlsx, ModificXlsx
 from components.config import DIRETORIO, NOMES_PLANILHAS
 from components.verificadorTime import TimerExecution
 
@@ -22,8 +22,8 @@ def chamar_funcao():
                                                         Pular_linha=0,
                                                         Mult_xlsx=False)
     
-    config = ImportarXlsx(Diretorios=DIRETORIO
-                                        ).importar_excel(Inicial_name="Retirar",
+    config = ImportarXlsx(Diretorios="Config"
+                                        ).importar_excel(Inicial_name="Config",
                                                         Colunas=["Endereço_retirar"],
                                                         Pular_linha=0,
                                                         Mult_xlsx=False)
@@ -33,20 +33,30 @@ def chamar_funcao():
                                                         Colunas=["Item", "End."],
                                                         Pular_linha=0,
                                                         Mult_xlsx=False)
+    
+    terceiro_parte, quarta_parte, di3_filter, SVF, endereco_vazio, endereco_especifico, laje52, modulo_sem, end1, end2 = ModificXlsx(
+        restante_de_contagem=restante_de_contagem,
+                 inventario=inventario,
+                 fila_contagens=fila_contagens,
+                 enderecos_separacao=enderecos_separacao,
+                 config=config
+                 ).modificar_arquivos()
 
-    plnailhas_test = {
-        NOMES_PLANILHAS[0]: restante_de_contagem,
-        NOMES_PLANILHAS[1]: restante_de_contagem,
-        NOMES_PLANILHAS[2]: restante_de_contagem,
-        NOMES_PLANILHAS[3]: restante_de_contagem,
-        NOMES_PLANILHAS[4]: restante_de_contagem,
-        NOMES_PLANILHAS[5]: restante_de_contagem,
-        NOMES_PLANILHAS[6]: restante_de_contagem,
-        NOMES_PLANILHAS[7]: restante_de_contagem,
-        NOMES_PLANILHAS[8]: restante_de_contagem,
-        NOMES_PLANILHAS[9]: restante_de_contagem
+
+
+    planilha_final = {
+        NOMES_PLANILHAS[0]: terceiro_parte,
+        NOMES_PLANILHAS[1]: quarta_parte,
+        NOMES_PLANILHAS[2]: di3_filter,
+        NOMES_PLANILHAS[3]: laje52,
+        NOMES_PLANILHAS[4]: endereco_especifico,
+        NOMES_PLANILHAS[5]: modulo_sem,
+        NOMES_PLANILHAS[6]: end1,
+        NOMES_PLANILHAS[7]: end2,
+        NOMES_PLANILHAS[8]: endereco_vazio,
+        NOMES_PLANILHAS[9]: SVF
     }
 
-    ExportarXlsx(Export="Sincronismo").exportar_arquivo(dataFrames=plnailhas_test)
+    ExportarXlsx(Export="Sincronismo").exportar_arquivo(dataFrames=planilha_final)
 
 chamar_funcao()
