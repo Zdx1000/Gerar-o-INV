@@ -162,6 +162,9 @@ class ModificXlsx():
         end1 = quarta_parte[quarta_parte['Total'] == 1]
         end2 = quarta_parte[quarta_parte['Total'] == 2]
 
+        # Realizar procv dos endereços da Principal para os outros dataframes
+        endereco_vazio = pd.merge(endereco_vazio, terceiro_parte[['Item', 'Endereço']], on='Item', how='left')
+        SVF = pd.merge(SVF, terceiro_parte[['Item', 'Endereço']], on='Item', how='left')
 
         di3_filter = remover_colunas_vazias(di3_filter)
         SVF = remover_colunas_vazias(SVF)
