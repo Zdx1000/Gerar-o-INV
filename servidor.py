@@ -57,6 +57,8 @@ def chamar_funcao():
         NOMES_PLANILHAS[9]: SVF
     }
 
-    ExportarXlsx(Export="Sincronismo").exportar_arquivo(dataFrames=planilha_final)
+    caminho_exportado = ExportarXlsx(Export="Sincronismo").exportar_arquivo(dataFrames=planilha_final)
+    return caminho_exportado
 
-chamar_funcao()
+if __name__ == "__main__":
+    chamar_funcao()

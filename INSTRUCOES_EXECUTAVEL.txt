@@ -1,0 +1,26 @@
+GERADOR INV - EXECUTAVEL
+
+Arquivo gerado:
+dist\Gerador_INV.exe
+
+Como distribuir para outro computador:
+
+1. Copie o arquivo Gerador_INV.exe para uma pasta.
+2. Na mesma pasta do executavel, mantenha esta estrutura:
+
+   Gerador_INV.exe
+   Dados\
+   Config\
+   Sincronismo\
+
+3. Coloque as planilhas de entrada dentro de Dados\ e Config\.
+4. Abra Gerador_INV.exe.
+5. Clique em Gerar INV.
+6. O arquivo final sera criado em Sincronismo\.
+
+Observacoes:
+
+- O computador de destino nao precisa ter Python instalado.
+- Este executavel foi gerado para Windows 64 bits.
+- Caso o Windows SmartScreen avise sobre app desconhecido, isso ocorre por falta de assinatura digital.
+- Para recompilar, execute build_executavel.bat.

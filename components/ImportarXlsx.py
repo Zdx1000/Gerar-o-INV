@@ -81,13 +81,14 @@ class ExportarXlsx():
         '''Exportação de arquivos xlsx com openpyxl'''
         self.Export = Export
 
-    def exportar_arquivo(self, dataFrames: dict) -> None:
+    def exportar_arquivo(self, dataFrames: dict) -> str:
         '''Exportar no modulo Dict com openpy'''
         from datetime import datetime
         data_hoje = datetime.now()
+        os.makedirs(self.Export, exist_ok=True)
+        arquivo_exportado = os.path.join(self.Export, f"Modulos {data_hoje.date()}.xlsx")
 
-        with pd.ExcelWriter(rf'{self.Export}\Modulos {data_hoje.date()}.xlsx',
-                            engine="openpyxl") as writer:
+        with pd.ExcelWriter(arquivo_exportado, engine="openpyxl") as writer:
             for nome_planilha, df in dataFrames.items():
                 df.to_excel(writer, sheet_name=nome_planilha, index=False)
 
@@ -95,6 +96,8 @@ class ExportarXlsx():
             for sheet_name, _ in dataFrames.items():
                 worksheet = workbook[sheet_name]
                 formatar_planilha(worksheet)
+
+        return arquivo_exportado
 
 class ModificXlsx():
     def __init__(self, restante_de_contagem: pd.DataFrame, inventario: pd.DataFrame, fila_contagens: pd.DataFrame,
